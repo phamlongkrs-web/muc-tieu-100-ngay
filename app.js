@@ -603,7 +603,8 @@ document.getElementById("goalForm")
 // 12. HIEN THI DU LIEU
 // =========================================
 
-function render() {
+function render() const deleteBtn = document.getElementById("deleteGoalBtn");
+if (deleteBtn) deleteBtn.hidden = !data.goal; {
   const goal = data.goal;
 
   document.getElementById("goalEmpty").hidden = !!goal;
@@ -659,7 +660,58 @@ function render() {
     document.getElementById("durationInput").value = goal.durationDays;
 
     updatePreview();
+  }// =====================================
+// XOA MUC TIEU VA TOAN BO GIAO DICH
+// =====================================
+
+document.getElementById("deleteGoalBtn").addEventListener("click", async () => {
+  if (!currentUser || !cloudGoalId) {
+    alert("Không tìm thấy mục tiêu cần xóa.");
+    return;
   }
+
+  const confirmed = confirm(
+    "Bạn có chắc chắn muốn xóa mục tiêu này và TOÀN BỘ giao dịch liên quan không? Hành động này không thể hoàn tác."
+  );
+
+  if (!confirmed) return;
+
+  const secondConfirm = confirm(
+    "XÁC NHẬN LẦN CUỐI: Xóa toàn bộ mục tiêu và lịch sử giao dịch?"
+  );
+
+  if (!secondConfirm) return;
+
+  const button = document.getElementById("deleteGoalBtn");
+  button.disabled = true;
+
+  try {
+    const { error } = await sb
+      .from("goals")
+      .delete()
+      .eq("id", cloudGoalId)
+      .eq("user_id", currentUser.id);
+
+    if (error) throw error;
+
+    data.goal = null;
+    data.transactions = [];
+    cloudGoalId = null;
+
+    await loadCloudData();
+    render();
+
+    document.getElementById("goalMessage").textContent =
+      "Đã xóa mục tiêu và toàn bộ giao dịch.";
+
+    alert("Đã xóa mục tiêu thành công!");
+  } catch (error) {
+    console.error(error);
+    alert("Không thể xóa mục tiêu: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
 
   const list = document.getElementById("historyList");
 

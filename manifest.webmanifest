@@ -1,0 +1,14 @@
+{
+  "name": "Mục Tiêu 100 Ngày",
+  "short_name": "Mục Tiêu",
+  "description": "Theo dõi mục tiêu tài chính và lợi nhuận cá nhân",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#0f8a5f",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

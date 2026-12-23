@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="vi">
 <head>
@@ -12,137 +13,186 @@
   <title>Mục Tiêu 100 Ngày</title>
 </head>
 <body>
-  <header class="topbar">
-    <div>
+
+  <!-- MÀN HÌNH ĐĂNG NHẬP -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-logo">◎</div>
       <div class="eyebrow">QUẢN LÝ TÀI CHÍNH CÁ NHÂN</div>
       <h1>Mục Tiêu <span>100 Ngày</span></h1>
+      <p class="auth-description">
+        Đăng nhập để quản lý và đồng bộ mục tiêu tài chính trên các thiết bị.
+      </p>
+
+      <div class="auth-tabs">
+        <button type="button" id="loginTab" class="auth-tab active">Đăng nhập</button>
+        <button type="button" id="registerTab" class="auth-tab">Đăng ký</button>
+      </div>
+
+      <form id="authForm">
+        <label for="authEmail">Email</label>
+        <input id="authEmail" type="email" autocomplete="email"
+          placeholder="Nhập email của bạn" required>
+
+        <label for="authPassword">Mật khẩu</label>
+        <input id="authPassword" type="password"
+          autocomplete="current-password" minlength="6"
+          placeholder="Tối thiểu 6 ký tự" required>
+
+        <button id="authSubmit" class="primary full" type="submit">
+          Đăng nhập
+        </button>
+        <p id="authMessage" class="form-message" role="status"></p>
+      </form>
+
+      <p class="auth-security">
+        Dữ liệu tài chính được lưu riêng theo tài khoản của bạn.
+      </p>
     </div>
-    <button id="installBtn" class="icon-btn" hidden aria-label="Cài ứng dụng">＋</button>
-  </header>
+  </section>
 
-  <main>
-    <nav class="tabs" aria-label="Điều hướng">
-      <button class="tab active" data-tab="home">Tổng quan</button>
-      <button class="tab" data-tab="add">Ghi nhận</button>
-      <button class="tab" data-tab="history">Lịch sử</button>
-      <button class="tab" data-tab="goal">Mục tiêu</button>
-    </nav>
-
-    <section id="home" class="screen active">
-      <div id="goalEmpty" class="panel empty" hidden>
-        <div class="empty-icon">◎</div>
-        <h2>Bắt đầu mục tiêu đầu tiên</h2>
-        <p>Thiết lập số tiền muốn đạt, vốn hiện có và thời hạn.</p>
-        <button class="primary" data-go="goal">Tạo mục tiêu</button>
+  <!-- ỨNG DỤNG CHÍNH: CHỈ HIỆN SAU KHI ĐĂNG NHẬP -->
+  <div id="appShell" hidden>
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">QUẢN LÝ TÀI CHÍNH CÁ NHÂN</div>
+        <h1>Mục Tiêu <span>100 Ngày</span></h1>
+        <div id="accountEmail" class="account-email"></div>
       </div>
+      <div class="header-actions">
+        <button id="installBtn" class="icon-btn" hidden aria-label="Cài ứng dụng">＋</button>
+        <button id="logoutBtn" class="logout-btn" type="button">Đăng xuất</button>
+      </div>
+    </header>
 
-      <div id="dashboard" hidden>
-        <article class="hero panel">
-          <div class="hero-top">
-            <div>
-              <div class="eyebrow light">MỤC TIÊU HIỆN TẠI</div>
-              <h2 id="goalName">Mục tiêu tiết kiệm</h2>
+    <main>
+      <nav class="tabs" aria-label="Điều hướng">
+        <button class="tab active" data-tab="home">Tổng quan</button>
+        <button class="tab" data-tab="add">Ghi nhận</button>
+        <button class="tab" data-tab="history">Lịch sử</button>
+        <button class="tab" data-tab="goal">Mục tiêu</button>
+      </nav>
+
+      <section id="home" class="screen active">
+        <div id="goalEmpty" class="panel empty" hidden>
+          <div class="empty-icon">◎</div>
+          <h2>Bắt đầu mục tiêu đầu tiên</h2>
+          <p>Thiết lập số tiền muốn đạt, vốn hiện có và thời hạn.</p>
+          <button class="primary" data-go="goal">Tạo mục tiêu</button>
+        </div>
+
+        <div id="dashboard" hidden>
+          <article class="hero panel">
+            <div class="hero-top">
+              <div>
+                <div class="eyebrow light">MỤC TIÊU HIỆN TẠI</div>
+                <h2 id="goalName">Mục tiêu tiết kiệm</h2>
+              </div>
+              <span class="status">Đang thực hiện</span>
             </div>
-            <span class="status">Đang thực hiện</span>
+            <div class="amount-label">Tổng tiền hiện có</div>
+            <div id="currentBalance" class="big-amount">0 đ</div>
+            <div class="target-line"><span id="targetAmount">Mục tiêu 0 đ</span><span id="progressText">0%</span></div>
+            <div class="progress"><div id="progressBar"></div></div>
+            <div class="remaining-line"><span>Còn cần đạt</span><strong id="remainingAmount">0 đ</strong></div>
+          </article>
+
+          <div class="stats-grid">
+            <article class="stat panel"><span>Vốn ban đầu</span><strong id="initialCapital">0 đ</strong></article>
+            <article class="stat panel"><span>Lợi nhuận tích lũy</span><strong id="totalProfit">0 đ</strong></article>
+            <article class="stat panel"><span>Doanh thu</span><strong id="totalRevenue">0 đ</strong></article>
+            <article class="stat panel"><span>Chi phí</span><strong id="totalExpenses">0 đ</strong></article>
           </div>
-          <div class="amount-label">Tổng tiền hiện có</div>
-          <div id="currentBalance" class="big-amount">0 đ</div>
-          <div class="target-line"><span id="targetAmount">Mục tiêu 0 đ</span><span id="progressText">0%</span></div>
-          <div class="progress"><div id="progressBar"></div></div>
-          <div class="remaining-line"><span>Còn cần đạt</span><strong id="remainingAmount">0 đ</strong></div>
+
+          <article class="panel breakdown">
+            <h3>Biến động tiền</h3>
+            <div class="line"><span>Tổng nạp</span><strong class="positive" id="totalDeposits">0 đ</strong></div>
+            <div class="line"><span>Tổng rút</span><strong class="negative" id="totalWithdrawals">0 đ</strong></div>
+            <div class="line"><span>Bình quân cần tích lũy/ngày</span><strong id="dailyNeeded">0 đ</strong></div>
+            <div class="line"><span>Thời hạn</span><strong id="durationLabel">100 ngày</strong></div>
+            <div class="line"><span>Ngày đã trôi qua</span><strong id="elapsedDays">0 ngày</strong></div>
+          </article>
+          <p class="note">Lợi nhuận = Doanh thu − Chi phí. Nạp/rút chỉ điều chỉnh số dư, không được tính là lợi nhuận.</p>
+        </div>
+      </section>
+
+      <section id="add" class="screen">
+        <article class="panel form-panel">
+          <div class="section-heading"><div><div class="eyebrow">NHẬT KÝ TÀI CHÍNH</div><h2>Ghi nhận giao dịch</h2></div></div>
+          <form id="transactionForm">
+            <label>Loại giao dịch</label>
+            <div class="type-grid" id="typeGrid">
+              <button type="button" class="type-choice selected" data-type="revenue">＋ Doanh thu</button>
+              <button type="button" class="type-choice" data-type="expense">− Chi phí</button>
+              <button type="button" class="type-choice" data-type="deposit">↓ Nạp tiền</button>
+              <button type="button" class="type-choice" data-type="withdrawal">↑ Rút tiền</button>
+            </div>
+            <label for="amountInput">Số tiền (VNĐ)</label>
+            <input id="amountInput" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: 7.000.000" required>
+            <label for="dateInput">Ngày giao dịch</label>
+            <input id="dateInput" type="date" required>
+            <label for="noteInput">Ghi chú <span class="muted">(không bắt buộc)</span></label>
+            <input id="noteInput" maxlength="100" placeholder="Ví dụ: Bán hàng hôm nay">
+            <button class="primary full" type="submit">Lưu giao dịch</button>
+            <p id="formMessage" class="form-message" role="status"></p>
+          </form>
+        </article>
+      </section>
+
+      <section id="history" class="screen">
+        <article class="panel">
+          <div class="section-heading"><div><div class="eyebrow">THEO DÕI THU CHI</div><h2>Lịch sử giao dịch</h2></div></div>
+          <div id="historyList" class="history-list"></div>
+        </article>
+      </section>
+
+      <section id="goal" class="screen">
+        <article class="panel form-panel">
+          <div class="eyebrow">THIẾT LẬP KẾ HOẠCH</div>
+          <h2>Mục tiêu của bạn</h2>
+          <form id="goalForm">
+            <label for="goalNameInput">Tên mục tiêu</label>
+            <input id="goalNameInput" maxlength="50" value="Mục tiêu tiết kiệm" required>
+            <label for="goalTargetInput">Số tiền mục tiêu (VNĐ)</label>
+            <div class="preset-row">
+              <button type="button" data-target="100000000">100 triệu</button>
+              <button type="button" data-target="200000000">200 triệu</button>
+              <button type="button" data-target="500000000">500 triệu</button>
+              <button type="button" data-target="1000000000">1 tỷ</button>
+            </div>
+            <input id="goalTargetInput" inputmode="numeric" placeholder="500.000.000" required>
+            <label for="capitalInput">Vốn ban đầu đang có (VNĐ)</label>
+            <input id="capitalInput" inputmode="numeric" placeholder="50.000.000" required>
+            <p class="helper">Đây là số tiền bạn đã có trước ngày bắt đầu mục tiêu.</p>
+            <label for="startDateInput">Ngày bắt đầu</label>
+            <input id="startDateInput" type="date" required>
+            <label for="durationInput">Thời hạn (ngày)</label>
+            <input id="durationInput" type="number" min="1" max="3650" value="100" required>
+            <div class="preview-box">
+              <div><span>Cần tích lũy thêm</span><strong id="previewRemaining">450.000.000 đ</strong></div>
+              <div><span>Bình quân mỗi ngày</span><strong id="previewDaily">4.500.000 đ</strong></div>
+            </div>
+            <button class="primary full" type="submit">Lưu mục tiêu</button>
+            <p id="goalMessage" class="form-message" role="status"></p>
+          </form>
         </article>
 
-        <div class="stats-grid">
-          <article class="stat panel"><span>Vốn ban đầu</span><strong id="initialCapital">0 đ</strong></article>
-          <article class="stat panel"><span>Lợi nhuận tích lũy</span><strong id="totalProfit">0 đ</strong></article>
-          <article class="stat panel"><span>Doanh thu</span><strong id="totalRevenue">0 đ</strong></article>
-          <article class="stat panel"><span>Chi phí</span><strong id="totalExpenses">0 đ</strong></article>
-        </div>
-
-        <article class="panel breakdown">
-          <h3>Biến động tiền</h3>
-          <div class="line"><span>Tổng nạp</span><strong class="positive" id="totalDeposits">0 đ</strong></div>
-          <div class="line"><span>Tổng rút</span><strong class="negative" id="totalWithdrawals">0 đ</strong></div>
-          <div class="line"><span>Bình quân cần tích lũy/ngày</span><strong id="dailyNeeded">0 đ</strong></div>
-          <div class="line"><span>Thời hạn</span><strong id="durationLabel">100 ngày</strong></div>
-          <div class="line"><span>Ngày đã trôi qua</span><strong id="elapsedDays">0 ngày</strong></div>
+        <article class="panel data-panel">
+          <h3>Dữ liệu của bạn</h3>
+          <p>Dữ liệu được đồng bộ với tài khoản của bạn. Bạn vẫn có thể xuất bản sao lưu để lưu trữ riêng.</p>
+          <div class="data-actions">
+            <button id="exportBtn" class="secondary">Xuất bản sao lưu</button>
+            <label class="secondary import-label">Nhập bản sao lưu<input id="importInput" type="file" accept="application/json"></label>
+          </div>
         </article>
-        <p class="note">Lợi nhuận = Doanh thu − Chi phí. Nạp/rút chỉ điều chỉnh số dư, không được tính là lợi nhuận.</p>
-      </div>
-    </section>
+      </section>
+    </main>
 
-    <section id="add" class="screen">
-      <article class="panel form-panel">
-        <div class="section-heading"><div><div class="eyebrow">NHẬT KÝ TÀI CHÍNH</div><h2>Ghi nhận giao dịch</h2></div></div>
-        <form id="transactionForm">
-          <label>Loại giao dịch</label>
-          <div class="type-grid" id="typeGrid">
-            <button type="button" class="type-choice selected" data-type="revenue">＋ Doanh thu</button>
-            <button type="button" class="type-choice" data-type="expense">− Chi phí</button>
-            <button type="button" class="type-choice" data-type="deposit">↓ Nạp tiền</button>
-            <button type="button" class="type-choice" data-type="withdrawal">↑ Rút tiền</button>
-          </div>
-          <label for="amountInput">Số tiền (VNĐ)</label>
-          <input id="amountInput" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: 7.000.000" required>
-          <label for="dateInput">Ngày giao dịch</label>
-          <input id="dateInput" type="date" required>
-          <label for="noteInput">Ghi chú <span class="muted">(không bắt buộc)</span></label>
-          <input id="noteInput" maxlength="100" placeholder="Ví dụ: Bán hàng hôm nay">
-          <button class="primary full" type="submit">Lưu giao dịch</button>
-          <p id="formMessage" class="form-message" role="status"></p>
-        </form>
-      </article>
-    </section>
+    <footer>Phiên bản thử nghiệm · Đồng bộ dữ liệu đám mây</footer>
+  </div>
 
-    <section id="history" class="screen">
-      <article class="panel">
-        <div class="section-heading"><div><div class="eyebrow">THEO DÕI THU CHI</div><h2>Lịch sử giao dịch</h2></div></div>
-        <div id="historyList" class="history-list"></div>
-      </article>
-    </section>
-
-    <section id="goal" class="screen">
-      <article class="panel form-panel">
-        <div class="eyebrow">THIẾT LẬP KẾ HOẠCH</div>
-        <h2>Mục tiêu của bạn</h2>
-        <form id="goalForm">
-          <label for="goalNameInput">Tên mục tiêu</label>
-          <input id="goalNameInput" maxlength="50" value="Mục tiêu tiết kiệm" required>
-          <label for="goalTargetInput">Số tiền mục tiêu (VNĐ)</label>
-          <div class="preset-row">
-            <button type="button" data-target="100000000">100 triệu</button>
-            <button type="button" data-target="200000000">200 triệu</button>
-            <button type="button" data-target="500000000">500 triệu</button>
-            <button type="button" data-target="1000000000">1 tỷ</button>
-          </div>
-          <input id="goalTargetInput" inputmode="numeric" placeholder="500.000.000" required>
-          <label for="capitalInput">Vốn ban đầu đang có (VNĐ)</label>
-          <input id="capitalInput" inputmode="numeric" placeholder="50.000.000" required>
-          <p class="helper">Đây là số tiền bạn đã có trước ngày bắt đầu mục tiêu.</p>
-          <label for="startDateInput">Ngày bắt đầu</label>
-          <input id="startDateInput" type="date" required>
-          <label for="durationInput">Thời hạn (ngày)</label>
-          <input id="durationInput" type="number" min="1" max="3650" value="100" required>
-          <div class="preview-box">
-            <div><span>Cần tích lũy thêm</span><strong id="previewRemaining">450.000.000 đ</strong></div>
-            <div><span>Bình quân mỗi ngày</span><strong id="previewDaily">4.500.000 đ</strong></div>
-          </div>
-          <button class="primary full" type="submit">Lưu mục tiêu</button>
-          <p id="goalMessage" class="form-message" role="status"></p>
-        </form>
-      </article>
-      <article class="panel data-panel">
-        <h3>Dữ liệu của bạn</h3>
-        <p>Dữ liệu hiện được lưu trên trình duyệt của thiết bị này. Nếu xóa dữ liệu trình duyệt hoặc đổi thiết bị, dữ liệu có thể mất.</p>
-        <div class="data-actions">
-          <button id="exportBtn" class="secondary">Xuất bản sao lưu</button>
-          <label class="secondary import-label">Nhập bản sao lưu<input id="importInput" type="file" accept="application/json"></label>
-        </div>
-      </article>
-    </section>
-  </main>
-
-  <footer>Phiên bản thử nghiệm · Dữ liệu lưu trên thiết bị</footer>
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -45,7 +45,8 @@ let currentUser = null;
 let selectedType = "revenue";
 let authMode = "login";
 let busy = false;
-
+let realtimeChannel = null;
+let realtimeRefreshTimer = null;
 // =========================================
 // 4. CAC HAM GIAO DIEN
 // =========================================
@@ -169,7 +170,7 @@ async function enterApp(user) {
 
   try {
     await loadCloudData();
-
+startRealtimeSync();
     document.getElementById("dateInput").value = today();
     document.getElementById("startDateInput").value =
       data.goal?.startDate || today();
@@ -235,10 +236,75 @@ async function loadCloudData() {
 }
 
 // =========================================
+// =========================================
+// REALTIME - TU DONG DONG BO
+// =========================================
+
+function stopRealtimeSync() {
+  if (realtimeChannel) {
+    sb.removeChannel(realtimeChannel);
+    realtimeChannel = null;
+  }
+
+  clearTimeout(realtimeRefreshTimer);
+}
+
+function startRealtimeSync() {
+  stopRealtimeSync();
+
+  if (!currentUser) return;
+
+  const userId = currentUser.id;
+
+  realtimeChannel = sb
+    .channel("sync-" + userId)
+
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "goals"
+      },
+      () => scheduleCloudRefresh(userId)
+    )
+
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "transactions"
+      },
+      () => scheduleCloudRefresh(userId)
+    )
+
+    .subscribe(status => {
+      if (status === "CHANNEL_ERROR") {
+        console.error("Lỗi kết nối Realtime");
+      }
+    });
+}
+
+function scheduleCloudRefresh(userId) {
+  clearTimeout(realtimeRefreshTimer);
+
+  realtimeRefreshTimer = setTimeout(async () => {
+    if (!currentUser || currentUser.id !== userId) return;
+
+    try {
+      await loadCloudData();
+      render();
+    } catch (error) {
+      console.error("Không thể đồng bộ:", error);
+    }
+  }, 500);
+}
 // 7. DANG XUAT
 // =========================================
 
 document.getElementById("logoutBtn").addEventListener("click", async () => {
+   stopRealtimeSync();
   if (!confirm("Bạn muốn đăng xuất khỏi tài khoản?")) return;
 
   const { error } = await sb.auth.signOut();
